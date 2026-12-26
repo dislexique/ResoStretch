@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: file:; style-src 'self' 'unsafe-inline'; script-src 'self'">
+<title>ResoStretch</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-theme="braise">
+<div id="app">
+  <aside id="side">
+    <div class="lights nodrag">
+      <button class="light red" data-win="close" title="Fermer"></button>
+      <button class="light yellow" data-win="min" title="Réduire"></button>
+      <button class="light green" data-win="max" title="Agrandir"></button>
+    </div>
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#4f8dff"/><rect x="6.5" y="8.5" width="19" height="13" rx="2.5" fill="none" stroke="#fff" stroke-width="2"/><path d="M12 15h8M12 15l2-2M12 15l2 2M20 15l-2-2M20 15l-2 2" stroke="#fff" stroke-width="1.6" stroke-linecap="round" fill="none"/><path d="M12 25h8" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
+      <span>ResoStretch</span>
+    </div>
+    <nav class="nodrag">
+      <button class="nav on" data-page="res"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>Résolution</button>
+    </nav>
+    <div class="grow"></div>
+    <nav class="nodrag">
+      <button class="nav" data-page="set"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>Réglages</button>
+    </nav>
+  </aside>
+
+  <main>
+    <div class="dragbar"></div>
+    <header>
+      <h1 id="title">Résolution</h1>
+      <div class="head-r nodrag">
+        <div class="pill"><i id="dot"></i><span id="pill"></span></div>
+        <button class="icon-btn" id="refresh" title="Actualiser"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 4v5h-5"/></svg></button>
+      </div>
+    </header>
+
+    <!-- ===== Page Résolution ===== -->
+    <section id="page-res" class="page">
+      <div class="card left">
+        <div class="lhead">
+          <span class="muted">Rendu</span>
+          <div class="seg compact" id="pvmode"><button data-m="scene" class="on">Scène de test</button><button data-m="screen">Mon écran</button></div>
+          <button class="icon-btn" id="recap" title="Recapturer l'écran"><svg viewBox="0 0 24 24"><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/><circle cx="12" cy="12" r="2.5"/></svg></button>
+          <span class="grow"></span>
+          <span class="muted">Comparer</span>
+          <button class="tgl on" id="cmp" aria-label="Comparer"></button>
+        </div>
+        <div class="pvwrap">
+          <div class="pv" id="pv">
+            <canvas id="cv"></canvas>
+            <span class="lb" id="lb-b" style="left:10px"></span>
+            <span class="lb" id="lb-a" style="right:10px"></span>
+            <div class="dv" id="dv"><div class="hd"><svg viewBox="0 0 24 24"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></svg></div></div>
+          </div>
+        </div>
+        <div class="stats">
+          <div><div class="k">Format</div><div class="v" id="st-f"></div><div class="s" id="st-fs"></div></div>
+          <div><div class="k">Étirement</div><div class="v" id="st-e"></div><div class="s" id="st-es"></div></div>
+          <div><div class="k">Pixels à calculer</div><div class="v" id="st-p"></div><div class="s" id="st-ps"></div></div>
+          <div><div class="k">Écran rempli</div><div class="v" id="st-r"></div><div class="s" id="st-rs"></div></div>
+        </div>
+      </div>
+
+      <div class="card right">
+        <div class="blk"><div class="row2"><span class="lab">Écran</span><div class="selwrap"><select id="disp"></select></div></div></div>
+        <div class="blk">
+          <div class="ttl">Résolution <span class="muted small" id="base-ratio"></span></div>
+          <div class="seg tabs" id="tabs"></div>
+          <div class="chips" id="chips"></div>
+          <div class="custom"><span class="lab">Personnalisée</span><input class="num" id="w" inputmode="numeric" maxlength="5"><span class="x">×</span><input class="num" id="h" inputmode="numeric" maxlength="5"></div>
+          <p class="warn hidden" id="warn">Pas encore proposée par ta carte graphique : le rendu est visible, mais pour l'appliquer, crée-la d'abord dans le logiciel de ta carte (détails dans Réglages).</p>
+        </div>
+        <div class="blk"><div class="ttl">Fréquence</div><div class="freqbox" id="freqs"></div></div>
+        <div class="blk"><div class="ttl">Mise à l'échelle</div><div class="seg" id="scales"></div><p class="muted small desc" id="sdesc"></p></div>
+        <div class="blk btns">
+          <button class="btn primary" id="apply">Appliquer</button>
+          <button class="btn ghost" id="tobase">Revenir à la base <span class="keys"><kbd>Ctrl</kbd><kbd>Maj</kbd><kbd>F12</kbd></span></button>
+        </div>
+        <div class="blk foot"><span>Base : <b id="foot-base"></b></span><button class="link" id="usecur">Utiliser l'actuelle</button></div>
+      </div>
+    </section>
+
+    <!-- ===== Page Réglages ===== -->
+    <section id="page-set" class="page hidden">
+      <div class="setwrap">
+        <h3 class="sec">Raccourcis</h3>
+        <div class="card rows">
+          <div class="row"><div><b>Revenir à la base</b><p>Remet tout de suite la résolution de base sur chaque écran, même en jeu.</p></div><div class="keys big"><kbd>Ctrl</kbd><kbd>Maj</kbd><kbd>F12</kbd></div></div>
+          <div class="row"><div><b>Basculer base / dernière résolution</b><p>Passe de la base à la dernière résolution que tu as gardée, et inversement.</p></div><div class="keys big"><kbd>Ctrl</kbd><kbd>Maj</kbd><kbd>F11</kbd></div></div>
+        </div>
+        <h3 class="sec">Comportement</h3>
+        <div class="card rows">
+          <div class="row"><div><b>Garder la résolution après un redémarrage</b><p>Enregistrée dans Windows : les jeux qui remettent la résolution du bureau gardent aussi l'étirement.</p></div><button class="tgl" data-set="keepAfterReboot"></button></div>
+          <div class="row"><div><b>Remettre la base en quittant</b><p>Quand tu quittes ResoStretch ou que tu éteins le PC, seulement sur les écrans que l'appli a changés.</p></div><button class="tgl" data-set="restoreOnQuit"></button></div>
+          <div class="row"><div><b>Lancer au démarrage de Windows</b><p>ResoStretch démarre discrètement dans la zone de notification, raccourcis prêts.</p></div><button class="tgl" data-set="launchAtStartup"></button></div>
+        </div>
+        <h3 class="sec">Apparence</h3>
+        <div class="card themes" id="themes"></div>
+        <h3 class="sec">Une résolution manque ?</h3>
+        <div class="card info">
+          <p>ResoStretch propose les résolutions que ta carte graphique connaît. Pour en ajouter une (par exemple 1440 × 1080 sur un écran 1920 × 1080), crée-la une fois dans le logiciel de ta carte, puis appuie sur Actualiser en haut à droite.</p>
+          <ul>
+            <li><b>NVIDIA</b> : Panneau de configuration NVIDIA, Modifier la résolution, Personnaliser, Créer une résolution personnalisée.</li>
+            <li><b>AMD</b> : AMD Software, Paramètres, Affichage, Résolutions personnalisées.</li>
+            <li><b>Intel</b> : Intel Graphics Command Center, Affichage, Personnalisé.</li>
+          </ul>
+        </div>
+        <h3 class="sec">Des bandes noires au lieu de l'étirement ?</h3>
+        <div class="card info">
+          <p>ResoStretch demande l'étirement à Windows, mais le pilote de la carte graphique peut imposer son propre réglage. Règle-le une fois sur « plein écran » :</p>
+          <ul>
+            <li><b>NVIDIA</b> : Panneau de configuration NVIDIA, Régler la taille et la position du bureau : mise à l'échelle en plein écran, effectuée par le GPU, et cocher la case qui passe devant le mode choisi par les jeux et programmes (Override).</li>
+            <li><b>AMD</b> : AMD Software, Paramètres, Affichage : mise à l'échelle GPU activée, mode plein panneau (Full panel).</li>
+          </ul>
+        </div>
+        <p class="endnote">ResoStretch 1.0 · Chaque nouvelle résolution doit être confirmée, sinon l'ancienne revient toute seule.</p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="modal" class="hidden"><div class="mbox">
+  <h2>Garder cette résolution ?</h2>
+  <p id="mtxt"></p>
+  <div class="bar"><i id="mbar"></i></div>
+  <div class="mbtns"><button class="btn ghost" id="mno">Revenir</button><button class="btn primary" id="myes">Garder</button></div>
+</div></div>
+<div id="toast" class="hidden"></div>
+<script src="app.js"></script>
+</body>
+</html>
